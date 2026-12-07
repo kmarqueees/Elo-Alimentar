@@ -55,20 +55,23 @@ O **Elo Alimentar** resolve isso com um **matching multicritério**: cada lote c
 
 ## 🎬 Demonstração
 
-<!--
-  As capturas de tela abaixo mostram a versão anterior da interface (login de demonstração,
-  fluxo de "solicitação", tela de comparação) e foram retiradas do README para não contradizer
-  o funcionamento atual. Gere capturas novas, salve em docs/screenshots/ e reative este bloco.
+## Telas
 
-<div align="center">
-  <img src="docs/screenshots/01-inicio.png" alt="Tela inicial" width="45%">
-  <img src="docs/screenshots/02-login-doador.png" alt="Login" width="45%">
-  <img src="docs/screenshots/03-doador-meus-lotes.png" alt="Doador: meus lotes" width="45%">
-  <img src="docs/screenshots/04-doador-cadastro.png" alt="Doador: cadastro de doação" width="45%">
-  <img src="docs/screenshots/05-inst-lote-dispo.png" alt="Instituição: ofertas recebidas" width="45%">
-  <img src="docs/screenshots/08-inst-detalhes-lote.png" alt="Instituição: detalhes da doação" width="45%">
-</div>
--->
+### Geral
+![Tela inicial](docs/screenshots/01-inicio.png)
+![Login](docs/screenshots/02-login.png)
+
+### Doador
+![Meus lotes](docs/screenshots/03-doador-meus-lotes.png)
+![Cadastro de doação](docs/screenshots/04-doador-cadastro-doacao.png)
+![Acompanhar lote](docs/screenshots/05-doador-acompanhar-lote.png)
+![Ajuda e acessibilidade](docs/screenshots/06-doador-ajuda-acessibilidade.png)
+
+### Instituição
+![Ofertas para você](docs/screenshots/07-inst-ofertas.png)
+![Minhas retiradas](docs/screenshots/08-inst-minhas-retiradas.png)
+![Detalhe do lote](docs/screenshots/09-inst-detalhe-lote.png)
+![Perfil](docs/screenshots/10-inst-perfil.png)
 
 Para ver o sistema funcionando, siga o [roteiro de demonstração](#-como-usar-roteiro-de-demonstração).
 
