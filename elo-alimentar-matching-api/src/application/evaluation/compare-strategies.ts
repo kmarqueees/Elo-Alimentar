@@ -61,7 +61,7 @@ function summarize(
   }
 }
 
-function compareTimeToPickup(
+export function compareTimeToPickup(
   perBatch: { outcomes: Outcomes }[],
   baselineName: string,
   challengerName: string,

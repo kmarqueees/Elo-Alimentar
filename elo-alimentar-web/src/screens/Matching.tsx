@@ -143,7 +143,7 @@ export function Matching({ batchId, onSelect, session }: MatchingProps) {
     <section aria-labelledby="t-match">
       <div className="screen-frame">
         <div className="results">
-          <h2 id="t-match" style={{ fontSize: '1.5rem' }}>Detalhes da doação</h2>
+          <h1 id="t-match" style={{ fontSize: '1.5rem' }}>Detalhes da doação</h1>
 
           {(data?.batches.length ?? 0) > 1 && (
             <div className="picker">
@@ -161,7 +161,7 @@ export function Matching({ batchId, onSelect, session }: MatchingProps) {
           )}
 
           {error && <div className="banner error" role="alert">{error}</div>}
-          {loading && !data && <p>Carregando…</p>}
+          {loading && !data && <p role="status">Carregando…</p>}
           {!loading && data && !batch && <div className="empty">{emptyText}</div>}
           {actionError && <div className="banner error" role="alert">{actionError}</div>}
           {notice && <div className="banner ok" role="status">{notice}</div>}
@@ -195,7 +195,7 @@ export function Matching({ batchId, onSelect, session }: MatchingProps) {
                 </div>
 
                 <div>
-                  <h3 className="section-title">Local de retirada</h3>
+                  <h2 className="section-title">Local de retirada</h2>
                   {batch.address && <p className="map-address">{batch.address.formatted}</p>}
                   <MapView markers={markers} label="Mapa com o local de retirada da doação" />
                 </div>
@@ -219,7 +219,7 @@ function DonationCard({ batch, now, distanceFromYou }: { batch: Batch; now: numb
         <div className="donation-icon" aria-hidden="true">{FOOD_ICON[batch.foodType]}</div>
         <div className="donation-title">
           <span className="eyebrow">Doação de {donorName(batch.donorId)}</span>
-          <h3>{FOOD_LABEL[batch.foodType]}</h3>
+          <h2>{FOOD_LABEL[batch.foodType]}</h2>
           <p className="donation-qty">{num(batch.quantityKg)} kg</p>
         </div>
         <span className={`status-pill ${batch.status.toLowerCase()}`}>{STATUS_LABEL[batch.status]}</span>
@@ -270,12 +270,24 @@ function DonationCard({ batch, now, distanceFromYou }: { batch: Batch; now: numb
   )
 }
 
+type Step = 'done' | 'now' | ''
+
+/** WCAG 1.4.1: a etapa não é indicada só pela cor da bolinha; o leitor de tela ouve o estado. */
+function TimelineStep({ state, children }: { state: Step; children: string }) {
+  return (
+    <li className={state} aria-current={state === 'now' ? 'step' : undefined}>
+      {children}
+      <span className="sr-only">{state === 'done' ? ' (concluída)' : state === 'now' ? ' (etapa atual)' : ' (pendente)'}</span>
+    </li>
+  )
+}
+
 function Timeline({ accepted, collected }: { accepted: boolean; collected: boolean }) {
   return (
     <ol className="timeline" aria-label="Etapas da doação">
-      <li className="done">Oferecida à instituição</li>
-      <li className={accepted || collected ? 'done' : 'now'}>Aceita</li>
-      <li className={collected ? 'done' : accepted ? 'now' : ''}>Retirada</li>
+      <TimelineStep state="done">Oferecida à instituição</TimelineStep>
+      <TimelineStep state={accepted || collected ? 'done' : 'now'}>Aceita</TimelineStep>
+      <TimelineStep state={collected ? 'done' : accepted ? 'now' : ''}>Retirada</TimelineStep>
     </ol>
   )
 }
@@ -299,7 +311,7 @@ function DonorStatusPanel({
   if (batch.status === 'COLLECTED') {
     return (
       <div className="reservation">
-        <h3>Doação retirada ✓</h3>
+        <h2>Doação retirada <span aria-hidden="true">✓</span></h2>
         <p style={{ margin: 0 }}>Retirada por <b>{accepted ? nameOf(accepted.institutionId) : 'instituição'}</b>.</p>
         <Timeline accepted collected />
       </div>
@@ -309,7 +321,7 @@ function DonorStatusPanel({
   if (accepted) {
     return (
       <div className="reservation">
-        <h3>Aceita — aguardando a retirada</h3>
+        <h2>Aceita — aguardando a retirada</h2>
         <p style={{ margin: 0 }}>
           <b>{nameOf(accepted.institutionId)}</b> aceitou em {formatDateTime(accepted.respondedAt ?? accepted.createdAt)} e vai buscar a doação.
         </p>
@@ -323,7 +335,7 @@ function DonorStatusPanel({
 
     return (
       <div className="reservation">
-        <h3>Oferecida — aguardando resposta</h3>
+        <h2>Oferecida — aguardando resposta</h2>
         <p style={{ margin: 0 }}>A doação está oferecida para <b>{nameOf(pending.institutionId)}</b>.</p>
         <Timeline accepted={false} collected={false} />
         <p style={{ margin: 0 }}>
@@ -374,7 +386,7 @@ function OffersList({
 
   return (
     <div className="offers-box">
-      <h3 className="section-title">Ofertas</h3>
+      <h2 className="section-title">Ofertas</h2>
       <ol className="offer-list">
         {offers.map((offer, index) => {
           const status = statusOf(offer)
@@ -432,7 +444,9 @@ function InstitutionOfferPanel({
 
   return (
     <div className="reservation">
-      <h3>{collected ? 'Doação retirada ✓' : accepted ? 'Você aceitou — falta retirar' : 'Esta doação foi oferecida a você'}</h3>
+      <h2>
+        {collected ? <>Doação retirada <span aria-hidden="true">✓</span></> : accepted ? 'Você aceitou — falta retirar' : 'Esta doação foi oferecida a você'}
+      </h2>
       <p style={{ margin: 0 }}>Oferecida em {formatDateTime(offer.createdAt)}</p>
 
       <Timeline accepted={accepted} collected={collected} />

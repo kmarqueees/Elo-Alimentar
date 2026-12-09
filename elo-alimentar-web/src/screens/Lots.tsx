@@ -46,7 +46,7 @@ export function Lots({ onOpen, onNew, donorId, title = 'Doações cadastradas' }
         <div className="dash">
           <div className="dash-head">
             <div>
-              <h2 id="t-lots" style={{ fontSize: '1.4rem' }}>{title}</h2>
+              <h1 id="t-lots" style={{ fontSize: '1.4rem' }}>{title}</h1>
               <p>{loading ? 'Carregando…' : `${inQueue} na fila de ofertas · ${accepted} aceitos · ${batches.length} no total`}</p>
             </div>
             {onNew && <button className="btn btn-primary" onClick={onNew}>+ Cadastrar novo lote</button>}
@@ -55,11 +55,11 @@ export function Lots({ onOpen, onNew, donorId, title = 'Doações cadastradas' }
           {error && <div className="banner error" role="alert">{error}</div>}
           {!loading && !error && batches.length === 0 && <div className="empty">Nenhum lote cadastrado ainda.</div>}
 
-          <div className="lote-list">
+          <ul className="lote-list">
             {batches.map((b) => (
               <LotCard key={b.id} batch={b} best={data?.best[b.id]} onOpen={() => onOpen(b.id)} />
             ))}
-          </div>
+          </ul>
         </div>
       </div>
     </section>
@@ -71,16 +71,16 @@ function LotCard({ batch, best, onOpen }: { batch: Batch; best: number | null | 
   const urgent = (batch.status === 'AVAILABLE' || batch.status === 'OFFERED') && left > 0 && left < 24
 
   return (
-    <div className="lote-card">
-      <div className="lote-thumb" role="img" aria-label={FOOD_LABEL[batch.foodType]}>{FOOD_ICON[batch.foodType]}</div>
+    <li className="lote-card">
+      <div className="lote-thumb" aria-hidden="true">{FOOD_ICON[batch.foodType]}</div>
       <div className="lote-info">
-        <h4>
+        <h2 id={`lot-${batch.id}`}>
           {FOOD_LABEL[batch.foodType]} — {num(batch.quantityKg)} kg
           {urgent && <span className="urgent-tag">Validade em {formatHours(left)}</span>}
           <span className={`status-tag ${batch.status === 'RESERVED' || batch.status === 'OFFERED' ? 'reserved' : batch.status === 'COLLECTED' ? 'collected' : ''}`}>
             {STATUS_LABEL[batch.status]}
           </span>
-        </h4>
+        </h2>
         <span>{STORAGE_LABEL[batch.storageCondition]} · vence em {formatHours(left)} ({formatDateTime(batch.expiresAt)})</span>
       </div>
       <div className="score">
@@ -96,7 +96,7 @@ function LotCard({ batch, best, onOpen }: { batch: Batch; best: number | null | 
           </>
         )}
       </div>
-      <button className="btn btn-ghost" onClick={onOpen}>Ver detalhes</button>
-    </div>
+      <button type="button" className="btn btn-ghost" onClick={onOpen} aria-describedby={`lot-${batch.id}`}>Ver detalhes</button>
+    </li>
   )
 }

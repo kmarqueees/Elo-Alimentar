@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { api, type AppNotification } from '../api'
 import type { Session } from '../session'
 
@@ -45,6 +45,11 @@ export function NotificationBell({ session, onOpen }: NotificationBellProps) {
   const [permission, setPermission] = useState(browserSupport ? Notification.permission : 'denied')
   const seen = useRef<Set<string> | null>(null)
   const boxRef = useRef<HTMLDivElement>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
+  const panelId = useId()
+  // WCAG 4.1.3: avisa o leitor de tela quando chega notificação nova, sem tirar o foco do usuário.
+  const [announcement, setAnnouncement] = useState('')
   // Guarda a função mais recente sem reiniciar o ciclo de atualização a cada renderização.
   const onOpenRef = useRef(onOpen)
 
@@ -55,6 +60,11 @@ export function NotificationBell({ session, onOpen }: NotificationBellProps) {
       const { notifications, unreadCount } = await api.notifications(session.id)
 
       // Na primeira carga só registra o que já existe; depois, avisa o que for novo.
+      const fresh = seen.current ? notifications.filter((item) => !item.readAt && !seen.current!.has(item.id)) : []
+
+      if (fresh.length === 1) setAnnouncement(`Nova notificação: ${fresh[0]!.title}`)
+      else if (fresh.length > 1) setAnnouncement(`${fresh.length} novas notificações`)
+
       if (seen.current && browserSupport && Notification.permission === 'granted') {
         for (const item of notifications) {
           if (!item.readAt && !seen.current.has(item.id)) {
@@ -85,15 +95,20 @@ export function NotificationBell({ session, onOpen }: NotificationBellProps) {
     return () => clearInterval(id)
   }, [load])
 
-  // Fecha ao clicar fora ou apertar Esc.
+  // Fecha ao clicar fora ou apertar Esc (e, no Esc, devolve o foco ao sininho).
   useEffect(() => {
     if (!open) return
+
+    panelRef.current?.focus()
 
     const onClick = (event: MouseEvent) => {
       if (!boxRef.current?.contains(event.target as Node)) setOpen(false)
     }
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false)
+      if (event.key === 'Escape') {
+        setOpen(false)
+        buttonRef.current?.focus()
+      }
     }
 
     document.addEventListener('mousedown', onClick)
@@ -130,8 +145,10 @@ export function NotificationBell({ session, onOpen }: NotificationBellProps) {
     <div className="notif" ref={boxRef}>
       <button
         type="button"
+        ref={buttonRef}
         className="notif-button"
-        aria-haspopup="true"
+        aria-haspopup="dialog"
+        aria-controls={open ? panelId : undefined}
         aria-expanded={open}
         aria-label={unread > 0 ? `Notificações: ${unread} não lida(s)` : 'Notificações'}
         onClick={() => setOpen((value) => !value)}
@@ -141,7 +158,7 @@ export function NotificationBell({ session, onOpen }: NotificationBellProps) {
       </button>
 
       {open && (
-        <div className="notif-panel" role="dialog" aria-label="Notificações">
+        <div className="notif-panel" role="dialog" aria-label="Notificações" id={panelId} ref={panelRef} tabIndex={-1}>
           <div className="notif-head">
             <b>Notificações</b>
             {unread > 0 && <button type="button" className="link" onClick={() => void markAll()}>Marcar todas como lidas</button>}
@@ -163,7 +180,11 @@ export function NotificationBell({ session, onOpen }: NotificationBellProps) {
                   <button type="button" className={`notif-item ${item.readAt ? '' : 'unread'}`} onClick={() => void select(item)}>
                     <span className="notif-icon" aria-hidden="true">{ICON[item.type]}</span>
                     <span className="notif-text">
-                      <b>{item.title}</b>
+                      <b>
+                        {item.title}
+                        {/* WCAG 1.4.1: "não lida" não fica só no fundo colorido. */}
+                        {!item.readAt && <span className="sr-only"> (não lida)</span>}
+                      </b>
                       <span>{item.message}</span>
                       <small>{timeAgo(item.createdAt)}</small>
                     </span>
@@ -174,6 +195,8 @@ export function NotificationBell({ session, onOpen }: NotificationBellProps) {
           )}
         </div>
       )}
+
+      <p className="sr-only" role="status">{announcement}</p>
     </div>
   )
 }

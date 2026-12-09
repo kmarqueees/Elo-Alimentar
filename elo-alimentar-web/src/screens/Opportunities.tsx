@@ -55,8 +55,8 @@ export function Opportunities({ session, onOpen }: { session: Session; onOpen: (
         <div className="dash">
           <div className="dash-head">
             <div>
-              <h2 id="t-opp" style={{ fontSize: '1.4rem' }}>Ofertas para você</h2>
-              <p>
+              <h1 id="t-opp" style={{ fontSize: '1.4rem' }}>Ofertas para você</h1>
+              <p role="status">
                 {loading
                   ? 'Carregando…'
                   : rows.length === 0
@@ -78,20 +78,20 @@ export function Opportunities({ session, onOpen }: { session: Session; onOpen: (
             <div className="empty">Quando um lote compatível com a sua instituição for cadastrado, ele aparece aqui.</div>
           )}
 
-          <div className="lote-list">
+          <ul className="lote-list">
             {rows.map(({ offer, batch }) => {
               const left = hoursLeft(batch.expiresAt, now)
               const remaining = new Date(offer.expiresAt).getTime() - now
               const closed = remaining <= 0
 
               return (
-                <div className="lote-card" key={offer.id}>
-                  <div className="lote-thumb" role="img" aria-label={FOOD_LABEL[batch.foodType]}>{FOOD_ICON[batch.foodType]}</div>
+                <li className="lote-card" key={offer.id}>
+                  <div className="lote-thumb" aria-hidden="true">{FOOD_ICON[batch.foodType]}</div>
                   <div className="lote-info">
-                    <h4>
+                    <h2 id={`offer-${offer.id}`}>
                       {FOOD_LABEL[batch.foodType]} — {num(batch.quantityKg)} kg
                       {left < 24 && <span className="urgent-tag">Validade em {formatHours(left)}</span>}
-                    </h4>
+                    </h2>
                     <span>{STORAGE_LABEL[batch.storageCondition]} · vence em {formatHours(left)}</span>
                   </div>
                   <div className="score">
@@ -99,18 +99,18 @@ export function Opportunities({ session, onOpen }: { session: Session; onOpen: (
                     <span>para responder</span>
                   </div>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                    <button className="btn btn-forest btn-sm" disabled={busy !== null || closed} onClick={() => respond(offer.id, 'accept')}>
+                    <button className="btn btn-forest btn-sm" disabled={busy !== null || closed} onClick={() => respond(offer.id, 'accept')} aria-describedby={`offer-${offer.id}`}>
                       Aceitar
                     </button>
-                    <button className="btn btn-danger btn-sm" disabled={busy !== null || closed} onClick={() => respond(offer.id, 'decline')}>
+                    <button className="btn btn-danger btn-sm" disabled={busy !== null || closed} onClick={() => respond(offer.id, 'decline')} aria-describedby={`offer-${offer.id}`}>
                       Recusar
                     </button>
-                    <button className="btn btn-ghost btn-sm" onClick={() => onOpen(batch.id)}>Detalhes</button>
+                    <button className="btn btn-ghost btn-sm" onClick={() => onOpen(batch.id)} aria-describedby={`offer-${offer.id}`}>Detalhes</button>
                   </div>
-                </div>
+                </li>
               )
             })}
-          </div>
+          </ul>
         </div>
       </div>
     </section>

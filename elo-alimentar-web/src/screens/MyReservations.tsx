@@ -39,7 +39,7 @@ export function MyReservations({ session, onOpen }: { session: Session; onOpen: 
         <div className="dash">
           <div className="dash-head">
             <div>
-              <h2 id="t-res" style={{ fontSize: '1.4rem' }}>Minhas retiradas</h2>
+              <h1 id="t-res" style={{ fontSize: '1.4rem' }}>Minhas retiradas</h1>
               <p>{loading ? 'Carregando…' : `${rows.length} oferta(s) já respondida(s) por ${session.name}`}</p>
             </div>
           </div>
@@ -49,33 +49,33 @@ export function MyReservations({ session, onOpen }: { session: Session; onOpen: 
           {!loading && !error && rows.length === 0 && (
             <div className="empty">Nenhuma oferta respondida ainda. As ofertas novas aparecem em “Ofertas para você”.</div>
           )}
-          <div className="lote-list">
+          <ul className="lote-list">
             {rows.map(({ batch, offer }) => {
               const toPickUp = offer.status === 'ACCEPTED' && batch.status === 'RESERVED'
               const label = offer.status === 'ACCEPTED' ? STATUS_LABEL[batch.status] : OFFER_LABEL[offer.status]
 
               return (
-                <div className="lote-card" key={offer.id}>
-                  <div className="lote-thumb" role="img" aria-label={FOOD_LABEL[batch.foodType]}>{FOOD_ICON[batch.foodType]}</div>
+                <li className="lote-card" key={offer.id}>
+                  <div className="lote-thumb" aria-hidden="true">{FOOD_ICON[batch.foodType]}</div>
                   <div className="lote-info">
-                    <h4>
+                    <h2 id={`res-${offer.id}`}>
                       {FOOD_LABEL[batch.foodType]} — {num(batch.quantityKg)} kg{' '}
                       <span className={`status-tag ${batch.status === 'COLLECTED' ? 'collected' : toPickUp ? 'reserved' : ''}`}>{label}</span>
-                    </h4>
+                    </h2>
                     <span>Oferecido em {formatDateTime(offer.createdAt)}</span>
                   </div>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                     {toPickUp && (
-                      <button className="btn btn-forest btn-sm" disabled={busy} onClick={() => pickup(offer.id)}>
+                      <button className="btn btn-forest btn-sm" disabled={busy} onClick={() => pickup(offer.id)} aria-describedby={`res-${offer.id}`}>
                         Registrar retirada
                       </button>
                     )}
-                    <button className="btn btn-ghost btn-sm" onClick={() => onOpen(batch.id)}>Detalhes</button>
+                    <button className="btn btn-ghost btn-sm" onClick={() => onOpen(batch.id)} aria-describedby={`res-${offer.id}`}>Detalhes</button>
                   </div>
-                </div>
+                </li>
               )
             })}
-          </div>
+          </ul>
         </div>
       </div>
     </section>

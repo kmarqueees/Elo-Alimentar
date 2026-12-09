@@ -1,5 +1,6 @@
 import { expect, describe, it } from 'vitest'
 import { DistanceOnlyStrategy } from './distance-only-strategy'
+import { DistanceWithRulesStrategy } from './distance-with-rules-strategy'
 import { MultiCriteriaStrategy } from './multi-criteria-strategy'
 import { DEFAULT_MATCHING_CONFIG } from '../config'
 import type { MatchableBatch, MatchableInstitution } from '../types'
@@ -47,6 +48,35 @@ describe('DistanceOnlyStrategy (baseline)', () => {
     const ranking = new DistanceOnlyStrategy().rank(makeBatch(), [far, near])
 
     expect(ranking[0]?.institution.id).toEqual('near-no-fridge')
+  })
+})
+
+describe('DistanceWithRulesStrategy (controle)', () => {
+  const sut = new DistanceWithRulesStrategy()
+
+  it('should exclude institutions without refrigeration for refrigerated batches', () => {
+    const near = makeInstitution('near-no-fridge', 1, { hasRefrigeration: false })
+    const far = makeInstitution('far-with-fridge', 4)
+
+    expect(sut.rank(makeBatch(), [near, far]).map((r) => r.institution.id)).toEqual([
+      'far-with-fridge',
+    ])
+  })
+
+  it('should exclude institutions without enough free capacity', () => {
+    const small = makeInstitution('small', 1, { availableCapacityKg: 5 })
+    const big = makeInstitution('big', 3)
+
+    expect(sut.rank(makeBatch(), [small, big]).map((r) => r.institution.id)).toEqual(['big'])
+  })
+
+  it('should rank by distance only, ignoring need', () => {
+    const closeFull = makeInstitution('perto-cheio', 1, { stockDays: 10 })
+    const fartherInNeed = makeInstitution('longe-precisando', 4, { stockDays: 0.5 })
+
+    const ranking = sut.rank(makeBatch(), [fartherInNeed, closeFull])
+
+    expect(ranking.map((r) => r.institution.id)).toEqual(['perto-cheio', 'longe-precisando'])
   })
 })
 

@@ -20,7 +20,7 @@ export function Profile({ session }: { session: Session }) {
             <p style={{ marginTop: 12 }}><span className={`role ${session.role === 'donor' ? 'donor' : ''}`}>{session.role === 'donor' ? 'Doador' : 'Instituição'}</span></p>
           </div>
           <div>
-            <h2 id="t-profile" style={{ fontSize: '1.5rem' }}>{session.name}</h2>
+            <h1 id="t-profile" style={{ fontSize: '1.5rem' }}>{session.name}</h1>
 
             {session.role === 'institution' && inst && (
               <StockPanel institution={inst} onUpdated={() => void reload(true)} />

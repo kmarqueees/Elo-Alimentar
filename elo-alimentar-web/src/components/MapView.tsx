@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import L from 'leaflet'
 
 export interface MapMarker {
@@ -43,7 +43,10 @@ export function MapView({ markers, center = MANAUS, zoom = 12, height = 'normal'
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return
 
-    const map = L.map(containerRef.current).setView(center, zoom)
+    // Controles de zoom com nome em português (o padrão do Leaflet é "Zoom in"/"Zoom out").
+    const map = L.map(containerRef.current, { zoomControl: false }).setView(center, zoom)
+
+    L.control.zoom({ zoomInTitle: 'Aproximar', zoomOutTitle: 'Afastar' }).addTo(map)
 
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
@@ -82,12 +85,50 @@ export function MapView({ markers, center = MANAUS, zoom = 12, height = 'normal'
     }
   }, [markers, onPick])
 
+  const helpId = useId()
+  const described = markers.filter((m) => m.tooltip)
+
+  // WCAG 2.1.1: clicar no mapa exige mouse. Quem usa teclado move o mapa com as setas
+  // (o Leaflet já suporta) e marca o ponto que está sob a mira central.
+  const pickCenter = () => {
+    const center = mapRef.current?.getCenter()
+
+    if (center) onPickRef.current?.(center.lat, center.lng)
+  }
+
   return (
-    <div
-      ref={containerRef}
-      className={`map-box ${height === 'tall' ? 'tall' : ''}`}
-      role="application"
-      aria-label={label}
-    />
+    <div>
+      <div className="map-wrap">
+        <div
+          ref={containerRef}
+          className={`map-box ${height === 'tall' ? 'tall' : ''}`}
+          role="application"
+          aria-label={label}
+          aria-describedby={helpId}
+        />
+        {onPick && <div className="map-crosshair" aria-hidden="true" />}
+      </div>
+
+      <p id={helpId} className="sr-only">
+        {onPick
+          ? 'Use as setas para mover o mapa e as teclas mais e menos para aproximar ou afastar. Depois use o botão "Marcar o centro do mapa".'
+          : 'Use as setas para mover o mapa e as teclas mais e menos para aproximar ou afastar.'}
+      </p>
+
+      {onPick && (
+        <div className="map-actions">
+          <button type="button" className="btn btn-ghost btn-sm" onClick={pickCenter}>
+            Marcar o centro do mapa (mira) como local
+          </button>
+        </div>
+      )}
+
+      {/* Os marcadores só mostram o nome ao passar o mouse; aqui o mesmo conteúdo fica disponível em texto. */}
+      {described.length > 0 && (
+        <ul className="sr-only" aria-label="Pontos no mapa">
+          {described.map((m) => <li key={`${m.lat},${m.lng},${m.tooltip}`}>{m.tooltip}</li>)}
+        </ul>
+      )}
+    </div>
   )
 }

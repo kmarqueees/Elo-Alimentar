@@ -37,7 +37,7 @@ export function Login({ role, onRole, onEnter, onBack }: LoginProps) {
       <div className="screen-frame">
         <div className="login-wrap">
           <div className="login-side">
-            <h2>Bem-vindo de volta</h2>
+            <p className="greet">Bem-vindo de volta</p>
             <p>Entre para {role === 'donor' ? 'cadastrar doações e acompanhar quem vai retirá-las.' : 'receber as doações oferecidas à sua instituição e aceitar a retirada.'}</p>
             <ul>
               <li>Doações oferecidas a quem melhor pode recebê-las</li>

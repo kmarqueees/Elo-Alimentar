@@ -85,8 +85,8 @@ export function NewBatch({ onCreated, donorId }: NewBatchProps) {
         city: found.city,
         state: found.state,
       })
+      // Sem mover o foco sozinho (WCAG 3.2.2): o aviso abaixo é anunciado e orienta o próximo passo.
       setAddressNotice({ tone: 'info', text: 'Endereço preenchido pelo CEP. Informe o número e clique em “Localizar no mapa”.' })
-      document.getElementById('numero')?.focus()
     } catch (err) {
       const notFound = err instanceof ApiError && err.status === 404
 
@@ -212,8 +212,11 @@ export function NewBatch({ onCreated, donorId }: NewBatchProps) {
     <section aria-labelledby="t-new">
       <div className="screen-frame">
         <form className="form-wrap" onSubmit={submit} noValidate>
-          <h2 id="t-new" style={{ fontSize: '1.5rem' }}>Cadastro de doação</h2>
-          <p className="lede" style={{ marginBottom: 24 }}>Registre uma doação. Ao cadastrar, ela é oferecida automaticamente à instituição mais adequada.</p>
+          <h1 id="t-new" style={{ fontSize: '1.5rem' }}>Cadastro de doação</h1>
+          <p className="lede" style={{ marginBottom: 24 }}>
+            Registre uma doação. Ao cadastrar, ela é oferecida automaticamente à instituição mais adequada.
+            Campos marcados com asterisco (*) são obrigatórios.
+          </p>
 
           <div className="form-grid">
             <div>
@@ -229,35 +232,36 @@ export function NewBatch({ onCreated, donorId }: NewBatchProps) {
               <div className="two-col">
                 <div className="field">
                   <label htmlFor="qtd" className="required">Quantidade (kg)</label>
-                  <input id="qtd" type="number" min="0.1" step="0.1" value={quantity} onChange={(e) => setQuantity(e.target.value)} placeholder="Ex: 18" />
+                  <input id="qtd" type="number" min="0.1" step="0.1" required aria-invalid={error?.includes('quantidade') || undefined} value={quantity} onChange={(e) => setQuantity(e.target.value)} placeholder="Ex: 18" />
                 </div>
                 <div className="field">
                   <label htmlFor="validade" className="required">Validade</label>
-                  <input id="validade" type="datetime-local" value={expires} onChange={(e) => setExpires(e.target.value)} />
+                  <input id="validade" type="datetime-local" required aria-invalid={error?.includes('validade') || undefined} value={expires} onChange={(e) => setExpires(e.target.value)} />
                 </div>
               </div>
 
               <div className="field">
                 <span className="label required" id="cond-label">Condição de armazenamento</span>
-                <div className="radio-group" role="radiogroup" aria-labelledby="cond-label">
+                <div className="radio-group" role="radiogroup" aria-labelledby="cond-label" aria-describedby="cond-hint" aria-required="true">
                   {(Object.keys(STORAGE_LABEL) as StorageCondition[]).map((key) => (
                     <label key={key}>
                       <input type="radio" name="cond" checked={storage === key} onChange={() => setStorage(key)} /> {STORAGE_LABEL[key]}
                     </label>
                   ))}
                 </div>
-                <p className="hint">Alimentos refrigerados ou congelados só são indicados a instituições com refrigeração.</p>
+                <p className="hint" id="cond-hint">Alimentos refrigerados ou congelados só são indicados a instituições com refrigeração.</p>
               </div>
 
               <fieldset className="address-box">
                 <legend>Endereço de retirada</legend>
-                <p className="hint" style={{ marginTop: 0 }}>Digite o CEP para preencher a rua automaticamente, ou preencha à mão. Também é possível marcar só no mapa.</p>
+                <p className="hint" id="address-hint" style={{ marginTop: 0 }}>Digite o CEP para preencher a rua automaticamente, ou preencha à mão. Também é possível marcar só no mapa.</p>
 
                 <div className="two-col">
                   <div className="field">
                     <label htmlFor="cep">CEP</label>
                     <input
                       id="cep"
+                      aria-describedby="address-hint"
                       inputMode="numeric"
                       autoComplete="postal-code"
                       placeholder="00000-000"
@@ -269,11 +273,11 @@ export function NewBatch({ onCreated, donorId }: NewBatchProps) {
                         if (masked.replace(/\D/g, '').length === 8) void fillFromPostalCode(masked)
                       }}
                     />
-                    {lookingUp === 'cep' && <p className="hint">Buscando CEP…</p>}
+                    {lookingUp === 'cep' && <p className="hint" role="status">Buscando CEP…</p>}
                   </div>
                   <div className="field">
                     <label htmlFor="numero">Número</label>
-                    <input id="numero" value={address.number} onChange={(e) => updateAddress({ number: e.target.value })} placeholder="Ex: 520 ou s/n" />
+                    <input id="numero" autoComplete="off" value={address.number} onChange={(e) => updateAddress({ number: e.target.value })} placeholder="Ex: 520 ou s/n" />
                   </div>
                 </div>
 
@@ -289,7 +293,7 @@ export function NewBatch({ onCreated, donorId }: NewBatchProps) {
                   </div>
                   <div className="field">
                     <label htmlFor="bairro">Bairro</label>
-                    <input id="bairro" value={address.district} onChange={(e) => updateAddress({ district: e.target.value })} />
+                    <input id="bairro" autoComplete="address-level3" value={address.district} onChange={(e) => updateAddress({ district: e.target.value })} />
                   </div>
                 </div>
 
@@ -307,7 +311,7 @@ export function NewBatch({ onCreated, donorId }: NewBatchProps) {
                 </div>
 
                 <button type="button" className="btn btn-forest btn-sm" disabled={lookingUp !== null} onClick={() => void locate()}>
-                  {lookingUp === 'map' ? 'Localizando…' : '📍 Localizar no mapa'}
+                  {lookingUp === 'map' ? 'Localizando…' : <><span aria-hidden="true">📍 </span>Localizar no mapa</>}
                 </button>
 
                 {addressNotice && (
@@ -332,7 +336,7 @@ export function NewBatch({ onCreated, donorId }: NewBatchProps) {
             </div>
 
             <div className="field">
-              <span className="label required">Local de retirada no mapa</span>
+              <span className="label required" id="map-label">Local de retirada no mapa</span>
               <MapView
                 markers={markers}
                 center={position}
@@ -341,11 +345,12 @@ export function NewBatch({ onCreated, donorId }: NewBatchProps) {
                   setPosition([lat, lng])
                   setPinConfirmed(true)
                 }}
-                label="Mapa para marcar o local de retirada. Clique para escolher ou ajustar o ponto."
+                label="Mapa para marcar o local de retirada"
               />
               <p className="hint">
-                O marcador vai para o endereço quando você clica em “Localizar no mapa”. Clique no mapa para ajustar o ponto
-                exato. Ele é usado para calcular a distância até as instituições.
+                O marcador vai para o endereço quando você clica em “Localizar no mapa”. Para ajustar o ponto exato, clique no
+                mapa ou, pelo teclado, mova o mapa com as setas e use “Marcar o centro do mapa”. Ele é usado para calcular a
+                distância até as instituições.
               </p>
             </div>
           </div>
